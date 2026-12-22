@@ -209,24 +209,154 @@
 # 실행할 때마다 기존 내용 뒤에 "추가 기록"이 한 줄씩 쌓입니다.
 
 
-# * 01. with open으로 08_log.txt를 추가 모드 a, utf-8로 열기  (PDF 9쪽, 17쪽)
-#   "a" = append(덧붙이다) 모드 → 기존 내용은 그대로 두고 맨 뒤에 이어서 씀
-#                                  (파일이 없으면 새로 만듦)
-with open("08_log.txt", "a", encoding="utf-8") as f:
+# # * 01. with open으로 08_log.txt를 추가 모드 a, utf-8로 열기  (PDF 9쪽, 17쪽)
+# #   "a" = append(덧붙이다) 모드 → 기존 내용은 그대로 두고 맨 뒤에 이어서 씀
+# #                                  (파일이 없으면 새로 만듦)
+# with open("08_log.txt", "a", encoding="utf-8") as f:
 
-    # * 02. write로 "추가 기록"과 줄바꿈 기호 쓰기  (PDF 17쪽)
-    #   write = 쓰다 → 문자열을 파일에 씀 (\n을 넣어야 다음 기록이 새 줄에서 시작)
-    f.write("추가 기록\n")
+#     # * 02. write로 "추가 기록"과 줄바꿈 기호 쓰기  (PDF 17쪽)
+#     #   write = 쓰다 → 문자열을 파일에 씀 (\n을 넣어야 다음 기록이 새 줄에서 시작)
+#     f.write("추가 기록\n")
 
 
-# * 03. 읽기 모드 r로 다시 열어 파일 전체 출력하기  (PDF 10쪽, 17쪽)
-#   read = 읽다 → 파일 전체를 하나의 문자열로 돌려줌
-print("[08_log.txt 전체 내용]")
-with open("08_log.txt", "r", encoding="utf-8") as f:
+# # * 03. 읽기 모드 r로 다시 열어 파일 전체 출력하기  (PDF 10쪽, 17쪽)
+# #   read = 읽다 → 파일 전체를 하나의 문자열로 돌려줌
+# print("[08_log.txt 전체 내용]")
+# with open("08_log.txt", "r", encoding="utf-8") as f:
+#     print(f.read(), end="")
+
+
+# # * 04. 한 번 더 실행해서 w 모드와 비교하기  (PDF 9쪽)
+# #   a 모드 → 실행할 때마다 "추가 기록"이 한 줄씩 늘어남 (1번 실행: 1줄, 2번: 2줄, 3번: 3줄 ...)
+# #   w 모드 → 열 때마다 기존 내용을 지우므로 몇 번 실행해도 항상 1줄만 남음
+# #   (실습 2의 08_out.txt가 몇 번 실행해도 두 줄뿐인 이유가 바로 w 모드라서)
+
+
+# 08_02 실습 4. csv.reader로 CSV 읽기
+#
+# 1. csv 모듈을 가져오세요.
+# 2. with open으로 data/08_press.csv를 읽기 모드("r"), utf-8로 여세요.
+# 3. csv.reader로 reader 객체를 만드세요.
+# 4. for문으로 헤더부터 마지막 데이터 행까지 한 행씩 꺼내 출력하세요.
+#
+# 예상 결과
+# 각 행이 리스트로 출력됩니다. 첫 줄은 다음과 같습니다.
+# ['설비ID', '시각', '진동X', '진동Y', '전류', '상태']
+#
+# ※ 실제 파일 이름은 data/08_press_20_261221_3.csv 라서 그 이름으로 엽니다.
+
+
+# * 01. csv 모듈 가져오기  (PDF 20쪽)
+#   csv = comma-separated values(쉼표로 구분된 값) → CSV 파일을 읽고 쓰는 표준 모듈
+import csv
+
+# * 02. with open으로 CSV를 읽기 모드 r, utf-8로 열기  (PDF 13쪽, 21쪽)
+#   with → 블록이 끝나면 파일을 자동으로 닫아 줌
+with open("data/08_press_20_261221_3.csv", "r", encoding="utf-8") as f:
+
+    # * 03. csv.reader로 reader 객체 만들기  (PDF 20~21쪽)
+    #   reader = 읽는 것 → 파일을 한 행씩 읽어 쉼표로 잘라 리스트로 돌려줌
+    reader = csv.reader(f)
+
+    # * 04. for문으로 헤더부터 마지막 행까지 한 행씩 꺼내 출력하기  (PDF 21쪽)
+    #   row = 행 → 각 행은 리스트, 그 안의 값은 모두 문자열(숫자도 '0.117'처럼 따옴표가 붙음)
+    for row in reader:
+        print(row)
+
+
+# 08_02 실습 5. csv.writer로 CSV 쓰기
+#
+# 1. csv 모듈을 가져오세요.
+# 2. with open으로 08_summary.csv를 쓰기 모드("w")로 여세요.
+#    encoding="utf-8", newline=""을 지정하세요.
+# 3. csv.writer로 writer 객체를 만드세요.
+# 4. writerow로 아래 헤더를 먼저 쓰고 데이터 두 행을 차례로 쓰세요.
+#
+# 예상 파일 내용
+# 설비ID,상태
+# PRESS-10,1
+# PRESS-11,1
+
+header = ["설비ID", "상태"]
+rows = [["PRESS-10", 1], ["PRESS-11", 1]]
+
+
+# * 01. csv 모듈 가져오기  (실습 4에서 이미 가져왔지만, 문제를 따로 볼 수 있게 한 번 더 적음)
+import csv
+
+
+# * 02. with open으로 08_summary.csv를 w, utf-8, newline=""으로 열기  (PDF 23~24쪽)
+#   "w" = write(쓰기) 모드 → 기존 내용을 지우고 새로 씀
+#   newline="" → 윈도우에서 행 사이에 빈 줄이 끼는 것을 막음 (CSV 쓰기에는 항상 넣기)
+with open("08_summary.csv", "w", encoding="utf-8", newline="") as f:
+
+    # * 03. csv.writer로 writer 객체 만들기  (PDF 23쪽)
+    #   writer = 쓰는 것 → 리스트를 받아 쉼표로 이어 한 행으로 써 줌 (reader의 반대)
+    writer = csv.writer(f)
+
+    # * 04. writerow로 헤더를 먼저 쓰고, 데이터 두 행을 차례로 쓰기  (PDF 23쪽, 30쪽)
+    #   writerow = write row(행을 쓰다) → 리스트 하나를 CSV 한 행으로 씀
+    #   숫자 1도 알아서 문자 "1"로 바꿔서 씀
+    writer.writerow(header)
+    for row in rows:
+        writer.writerow(row)
+
+
+# 저장된 내용 확인하기 (r 모드로 다시 열어 출력)
+with open("08_summary.csv", "r", encoding="utf-8") as f:
     print(f.read(), end="")
 
 
-# * 04. 한 번 더 실행해서 w 모드와 비교하기  (PDF 9쪽)
-#   a 모드 → 실행할 때마다 "추가 기록"이 한 줄씩 늘어남 (1번 실행: 1줄, 2번: 2줄, 3번: 3줄 ...)
-#   w 모드 → 열 때마다 기존 내용을 지우므로 몇 번 실행해도 항상 1줄만 남음
-#   (실습 2의 08_out.txt가 몇 번 실행해도 두 줄뿐인 이유가 바로 w 모드라서)
+# 08_02 실습 6. CSV 읽어 조건 저장하기
+#
+# 1. csv 모듈을 가져오고 data/08_press.csv를 utf-8로 여세요.
+# 2. csv.reader로 첫 행인 헤더를 읽어 따로 보관하세요.
+# 3. 나머지 행 중 여섯 번째 열인 상태가 문자열 "1"인 행만 리스트에 모으세요.
+# 4. csv.writer로 08_fail.csv에 헤더와 모은 행을 순서대로 쓰세요.
+#    원본의 여섯 열을 모두 유지하세요.
+#
+# 예상 결과
+# 08_fail.csv에 헤더와 PRESS-10, PRESS-11, PRESS-12의 데이터가
+# 한 행씩 저장되어 총 4행이 됩니다.
+#
+# ※ 실제 파일 이름은 data/08_press_20_261221_3.csv 라서 그 이름으로 엽니다.
+
+
+# * 01. csv 모듈을 가져오고 CSV 파일을 utf-8로 열기  (PDF 20~21쪽)
+import csv
+
+with open("data/08_press_20_261221_3.csv", "r", encoding="utf-8") as f:
+    reader = csv.reader(f)
+
+    # * 02. 첫 행인 헤더를 따로 보관하기  (PDF 19쪽, 26쪽 — 첫 줄은 헤더)
+    #   list(reader) → reader가 읽은 모든 행을 리스트 하나로 모음 (행 13개)
+    #   all_rows[0] → 0번 = 첫 행 = 헤더
+    all_rows = list(reader)
+
+header = all_rows[0]
+
+
+# * 03. 나머지 행 중 여섯 번째 열(상태)이 "1"인 행만 모으기  (PDF 22쪽, 31쪽)
+#   all_rows[1:] → 1번부터 끝까지 = 헤더를 뺀 데이터 행들
+#   row[5] → 여섯 번째 열(0부터 세므로 5) = 상태
+#   reader가 준 값은 모두 문자열이라 숫자 1이 아니라 문자열 "1"과 비교함
+#   append = 덧붙이다 → 리스트 맨 뒤에 추가
+fail_rows = []
+for row in all_rows[1:]:
+    if row[5] == "1":
+        fail_rows.append(row)
+
+
+# * 04. csv.writer로 08_fail.csv에 헤더와 모은 행을 순서대로 쓰기  (PDF 23~24쪽, 31쪽)
+#   newline="" → 윈도우에서 빈 줄이 끼지 않게 함
+#   writerow = write row(행을 쓰다) → 리스트 하나를 한 행으로 씀 (row 전체를 쓰므로 여섯 열 그대로 유지)
+with open("08_fail.csv", "w", encoding="utf-8", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(header)
+    for row in fail_rows:
+        writer.writerow(row)
+
+
+# 저장된 내용 확인하기
+with open("08_fail.csv", "r", encoding="utf-8") as f:
+    print(f.read(), end="")
